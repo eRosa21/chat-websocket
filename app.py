@@ -1,20 +1,25 @@
-from flask import Flask,request, jsonify
-from flask_socketio import SocketIO 
-from datetime import datetime, timedelta
+from flask import Flask, render_template
+from flask_socketio import SocketIO, send
 
 app = Flask(__name__)
+socketio = SocketIO(app)
 
-SocketIO = SocketIO(app)
 
-    
+@app.route("/chat", methods=["GET"])
+def view_chat():
+    return render_template("index.html")
 
-@socketio.on('connect')
+@socketio.on("connect")
 def handle_connect():
-    return "Client connected to the server"
+    print("Cliente conectado")
 
-@socketio.on('disconnect')
+@socketio.on("disconnect")
 def handle_disconnect():
-    return "Client disconnect from the server"
+    print("Cliente desconectado")
+
+@socketio.on("message")
+def handle_message(message):
+    send(message, broadcast=True)  # reenvia para todos os conectados
 
 if __name__ == "__main__":
-    socketio.run(debug=True, app)
+    socketio.run(app, debug=True)
